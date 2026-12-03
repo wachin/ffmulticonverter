@@ -13,9 +13,7 @@ default_imagemagick_cmd = ''
 
 log_dir = os.path.join(config_dir, 'logs/')
 log_file = os.path.join(log_dir, 'history.log')
-log_format  = '%(asctime)s : %(levelname)s - %(type)s\n' +\
-              'Command: %(command)s\n' +\
-              'Return code: %(returncode)s\n%(message)s\n'
+log_format  = '%(asctime)s : %(levelname)s - %(message)s\n'
 log_dateformat = '%Y-%m-%d %H:%M:%S'
 
 #-----presets data

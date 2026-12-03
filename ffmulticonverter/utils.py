@@ -231,9 +231,11 @@ def add_to_layout(layout, *items):
     """Add items to QVBox and QHBox layouts easily.
 
     Keyword arguments:
-    layout -- a layout oject (QVBoxLayout or QHBoxLayout) or a string
+    layout -- a layout object (QVBoxLayout or QHBoxLayout) or a string
               if "v" or "h" create a QVBox or QHBox respectively
     *items -- list with items to be added
+
+    Returns the layout (either the input layout or the newly created one)
     """
     if isinstance(layout, str):
         if layout == "v":
@@ -254,6 +256,8 @@ def add_to_layout(layout, *items):
             layout.addStretch()
         else:
             raise TypeError("Argument of wrong type!")
+
+    return layout
 
 
 def add_to_grid(*items):
