@@ -7,11 +7,11 @@
 #
 # This program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program. If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 """
 Various useful functions.
@@ -27,9 +27,9 @@ import time
 
 from PyQt5.QtCore import pyqtSignal, QSize, Qt
 from PyQt5.QtWidgets import (
-        QAction, QLayout, QLineEdit, QListWidget, QListWidgetItem, QMenu,
-        QSpacerItem, QWidget, QHBoxLayout, QVBoxLayout, QGridLayout
-        )
+    QAction, QLayout, QLineEdit, QListWidget, QListWidgetItem, QMenu,
+    QSpacerItem, QWidget, QHBoxLayout, QVBoxLayout, QGridLayout
+)
 
 
 def duration_in_seconds(duration):
@@ -40,6 +40,7 @@ def duration_in_seconds(duration):
     duration = duration.split('.')[0] # get rid of milliseconds
     hours, mins, secs = [int(i) for i in duration.split(':')]
     return secs + (hours * 3600) + (mins * 60)
+
 
 def is_installed(program):
     """
@@ -55,6 +56,7 @@ def is_installed(program):
         return ''
 
     return shutil.which(program) or ''
+
 
 def start_office_listener():
     """
@@ -74,10 +76,10 @@ def start_office_listener():
         time.sleep(0.1)
     time.sleep(1) # wait for listener to setup correctly
 
+
 def find_presets_file(fname, lookup_dirs, lookup_virtenv):
     """
-    The default presets.xml could be stored in different locations during
-    the installation depending on different Linux distributions.
+    The default presets.xml could be stored in different locations depending on different Linux distributions.
     Search for this file on each possible directory to which user
     specific data files could be stored.
 
@@ -88,6 +90,16 @@ def find_presets_file(fname, lookup_dirs, lookup_virtenv):
 
     Return the path of the file if found, else an empty string.
     """
+    # Windows-specific presets lookup (checked before common dirs)
+    if sys.platform.startswith('win'):
+        from ffmulticonverter.windows import (
+            get_windows_presets_path, is_windows
+        )
+        if is_windows():
+            windows_path = get_windows_presets_path()
+            if windows_path and os.path.isfile(windows_path):
+                return windows_path
+
     possible_dirs = os.environ.get(
             "XDG_DATA_DIRS", ":".join(lookup_dirs)
             ).split(":")
@@ -105,10 +117,11 @@ def find_presets_file(fname, lookup_dirs, lookup_virtenv):
     # when program is not installed or running from test_dialogs.py
     return os.path.dirname(os.path.realpath(__file__)) + '/../share/' + fname
 
+
 def create_paths_list(
-        files_list, ext_to, prefix, suffix, output, orig_dir,
-        overwrite_existing
-        ):
+    files_list, ext_to, prefix, suffix, output, orig_dir,
+    overwrite_existing
+):
     """
     Create and return a list with dicts.
     Each dict will have only one key and one corresponding value.
@@ -159,6 +172,7 @@ def create_paths_list(
         conversion_list.append(_dict)
 
     return conversion_list
+
 
 def update_cmdline_text(command, _filter, regex, add, gindex1, gindex2):
     """
@@ -240,7 +254,7 @@ def add_to_layout(layout, *items):
             layout.addStretch()
         else:
             raise TypeError("Argument of wrong type!")
-    return layout
+
 
 def add_to_grid(*items):
     """Add items to a QGrid layout easily.
@@ -265,6 +279,7 @@ def add_to_grid(*items):
                 raise TypeError("Argument of wrong type!")
     return layout
 
+
 def create_action(parent, text, shortcut=None, icon=None, tip=None,
                   triggered=None, toggled=None, context=Qt.WindowShortcut):
     """Create a QAction with the given attributes."""
@@ -283,6 +298,7 @@ def create_action(parent, text, shortcut=None, icon=None, tip=None,
         action.setStatusTip(tip)
     action.setShortcutContext(context)
     return action
+
 
 def add_actions(target, actions, insert_before=None):
     """Add actions to menu.
@@ -315,6 +331,7 @@ def add_actions(target, actions, insert_before=None):
                 target.insertAction(insert_before, action)
         previous_action = action
 
+
 def create_LineEdit(maxsize, validator, maxlength):
     """Create a lineEdit with the given attributes.
 
@@ -336,7 +353,7 @@ def create_LineEdit(maxsize, validator, maxlength):
 
 
 ######################
-# Custom pyqt widgets
+# Custom pyqt-related functions to automate some parts of ui creation.
 ######################
 
 class XmlListItem(QListWidgetItem):

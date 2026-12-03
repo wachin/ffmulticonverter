@@ -19,11 +19,14 @@ from PyQt5.QtCore import QSettings, QTimer
 from PyQt5.QtWidgets import (
         QDialog, QDialogButtonBox, QFileDialog, QLabel, QLineEdit,
         QRadioButton, QSpacerItem, QTabWidget, QToolButton, QWidget,
-        QPlainTextEdit, QPushButton
+        QPlainTextEdit, QPushButton, QCheckBox
         )
 
 from ffmulticonverter import utils
 from ffmulticonverter import config
+from ffmulticonverter.windows import (
+    is_windows, apply_dark_theme_hints, is_dark_mode_enabled
+)
 
 
 class Preferences(QDialog):
@@ -50,6 +53,8 @@ class Preferences(QDialog):
         suffixQL = QLabel(self.tr('Suffix:'))
         self.prefixQLE = QLineEdit()
         self.suffixQLE = QLineEdit()
+        self.darkModeQCB = QCheckBox(
+                self.tr('Dark mode (Windows)'))
         grid = utils.add_to_grid(
                 [prefixQL, self.prefixQLE], [suffixQL, self.suffixQLE])
         prefix_layout = utils.add_to_layout('h', grid, None)
@@ -59,7 +64,7 @@ class Preferences(QDialog):
                 QSpacerItem(14, 13), existQL, exist_layout,
                 QSpacerItem(14, 13), defaultQL, deafult_fol_layout,
                 QSpacerItem(13, 13), nameQL, QSpacerItem(14, 13),
-                prefix_layout, None
+                prefix_layout, self.darkModeQCB, None
                 )
 
         ffmpegQL = QLabel('<html><b>FFmpeg</b></html>')
@@ -194,6 +199,13 @@ class Preferences(QDialog):
         self.extraformatsimageQPTE.setPlainText("\n".join(extraformats_image))
         self.extraformatsdocumentQPTE.setPlainText("\n".join(extraformats_document))
 
+        # Dark mode preference (Windows only)
+        dark_mode = settings.value('dark_mode', type=bool)
+        if dark_mode is None:
+            # Default: follow system dark mode on Windows
+            dark_mode = is_windows() and is_dark_mode_enabled()
+        self.darkModeQCB.setChecked(bool(dark_mode))
+
     def set_videocodecs(self, codecs):
         self.vidcodecsQPTE.setPlainText("\n".join(codecs))
 
@@ -255,5 +267,8 @@ class Preferences(QDialog):
         settings.setValue('default_command_image', self.imagecmdQLE.text())
         settings.setValue('extraformats_image', sorted(extraformats_image))
         settings.setValue('extraformats_document', sorted(extraformats_document))
+
+        # Persist dark mode preference
+        settings.setValue('dark_mode', self.darkModeQCB.isChecked())
 
         self.accept()

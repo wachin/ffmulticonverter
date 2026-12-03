@@ -24,8 +24,8 @@ from PyQt5.QtWidgets import (
         )
 
 from ffmulticonverter import utils
-from ffmulticonverter import presets_dlgs
 from ffmulticonverter import config
+from ffmulticonverter.windows import windows_command_adapter, is_windows
 
 
 class AudioVideoTab(QWidget):
@@ -293,7 +293,10 @@ class AudioVideoTab(QWidget):
     def set_default_command(self):
         """Set the default value to self.commandQLE."""
         self.clear()
-        self.commandQLE.setText(self.parent.default_command)
+        cmd = self.parent.default_command
+        if is_windows():
+            cmd = windows_command_adapter(cmd)
+        self.commandQLE.setText(cmd)
 
     def choose_preset(self):
         """

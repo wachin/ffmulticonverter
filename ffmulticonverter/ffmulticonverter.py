@@ -52,6 +52,11 @@ class MainWindow(QMainWindow):
     def __init__(self, parent=None):
         super(MainWindow, self).__init__(parent)
 
+        # Apply Windows-specific theme hints if on Windows
+        from ffmulticonverter.windows import is_windows, apply_dark_theme_hints, is_dark_mode_enabled
+        if is_windows() and is_dark_mode_enabled():
+            apply_dark_theme_hints(self)
+
         self.fnames = []  # list of file names to be converted
         self.office_listener_started = False
 
@@ -171,6 +176,11 @@ class MainWindow(QMainWindow):
                 self, self.tr('About'), 'Ctrl+?', None,
                 self.tr('About'), self.open_dialog_about
                 )
+        checkToolsAction = utils.create_action(
+                self, self.tr('Check Windows Tools'), None, None,
+                self.tr('Validate external tools on Windows'),
+                self.show_windows_tool_status
+                )
 
         fileMenu = self.menuBar().addMenu(self.tr('File'))
         editMenu = self.menuBar().addMenu(self.tr('Edit'))
@@ -188,7 +198,7 @@ class MainWindow(QMainWindow):
         utils.add_actions(
                 helpMenu,
                 [trackerAction, wikiAction, None, ffmpegdocAction,
-                imagemagickdocAction, None, aboutAction]
+                imagemagickdocAction, None, checkToolsAction, None, aboutAction]
                 )
 
         self.filesList.dropped.connect(self.filesList_add_dragged)
@@ -231,17 +241,28 @@ class MainWindow(QMainWindow):
         """
         Check if each one of the program dependencies are installed and
         update self.dependenciesQL with the appropriate message.
+
+        Uses Windows-specific tool detection when running on Windows
+        for more accurate path resolution.
         """
+        from ffmulticonverter.windows import (
+            is_windows, get_ffmpeg_path, get_imagemagick_path,
+            get_libreoffice_path
+        )
+
+        # FFmpeg detection (cross-platform via Windows module)
         if not utils.is_installed(self.ffmpeg_path):
-            self.ffmpeg_path = utils.is_installed('ffmpeg')
+            self.ffmpeg_path = get_ffmpeg_path(required=False) or utils.is_installed('ffmpeg')
             QSettings().setValue('ffmpeg_path', self.ffmpeg_path)
 
+        # LibreOffice / unoconv detection
         self.unoconv = utils.is_installed('unoconv')
-        self.soffice = utils.is_installed('soffice.com') or utils.is_installed('soffice')
+        self.soffice = get_libreoffice_path(required=False) or utils.is_installed('soffice.com') or utils.is_installed('soffice')
 
-        if sys.platform.startswith('win'):
+        # Document converter selection and ImageMagick detection
+        if is_windows():
             self.doc_converter = 'soffice'
-            self.imagemagick = utils.is_installed('magick')
+            self.imagemagick = bool(get_imagemagick_path(required=False))
         else:
             self.doc_converter = 'unoconv' if self.unoconv else 'soffice'
             self.imagemagick = utils.is_installed('convert') or utils.is_installed('magick')
@@ -260,11 +281,30 @@ class MainWindow(QMainWindow):
             missing.append('ImageMagick')
 
         if missing:
-            status = self.tr('Missing dependencies: ') + ', '.join(missing)
+            if is_windows():
+                # Show detailed Windows-specific message with download links
+                from ffmulticonverter.windows import get_windows_tool_status_message
+                status = self.tr('Missing dependencies: ') + ', '.join(missing)
+                # Store detailed message for potential dialog display
+                self._detailed_tool_status = get_windows_tool_status_message()
+            else:
+                status = self.tr('Missing dependencies: ') + ', '.join(missing)
+                self._detailed_tool_status = None
         else:
             status = self.tr('All dependencies are installed.')
+            self._detailed_tool_status = None
 
         self.dependenciesQL.setText(status)
+
+    def show_windows_tool_status(self):
+        """Show detailed Windows tool validation dialog."""
+        from ffmulticonverter.windows import is_windows, get_windows_tool_status_message
+        if not is_windows():
+            QMessageBox.information(self, self.tr('Platform'),
+                self.tr('This feature is only available on Windows.'))
+            return
+        msg = get_windows_tool_status_message()
+        QMessageBox.information(self, self.tr('Windows Tool Status'), msg)
 
     def load_settings(self):
         settings = QSettings()
@@ -433,6 +473,14 @@ class MainWindow(QMainWindow):
         dialog = preferences_dlg.Preferences(self)
         if dialog.exec_():
             self.load_settings()
+            # Re-apply Windows dark mode hints if preference changed
+            from ffmulticonverter.windows import (
+                is_windows, apply_dark_theme_hints
+            )
+            from PyQt5.QtCore import QSettings
+            dark_mode = QSettings().value('dark_mode', type=bool)
+            if is_windows() and dark_mode:
+                apply_dark_theme_hints(self)
 
     def open_dialog_presets(self):
         """Open the presets dialog."""

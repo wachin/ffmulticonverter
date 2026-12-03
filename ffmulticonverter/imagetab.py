@@ -21,6 +21,7 @@ from PyQt5.QtWidgets import (
 
 from ffmulticonverter import utils
 from ffmulticonverter import config
+from ffmulticonverter.windows import windows_command_adapter, is_windows
 
 
 class ImageTab(QWidget):
@@ -118,4 +119,7 @@ class ImageTab(QWidget):
     def set_default_command(self):
         """Set the default value to self.commandQLE."""
         self.clear()
-        self.commandQLE.setText(self.parent.default_command_image)
+        cmd = self.parent.default_command_image
+        if is_windows():
+            cmd = windows_command_adapter(cmd)
+        self.commandQLE.setText(cmd)

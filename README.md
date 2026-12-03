@@ -184,7 +184,17 @@ On Windows, image conversion uses `magick` because Windows has its own
 soffice --headless --convert-to pdf --outdir "C:\Output" "file.docx"
 ```
 
-Additional Windows setup notes are in `docs/windows/`.
+Additional Windows setup notes and enhancements are documented in:
+- [Windows Enhancements Overview](README-windows-enhancements.md)
+- English documentation: [docs/windows/EN/enhancements.md](docs/windows/EN/enhancements.md)
+- Spanish documentation: [docs/windows/ES/enhancements.md](docs/windows/ES/enhancements.md)
+
+### Windows Environment Variables
+
+You can configure custom install locations for external tools using environment variables:
+- `FFMPEG_DIR`: Path to the directory containing `ffmpeg.exe` (e.g., `C:\FFmpeg\bin`)
+- `MAGICK_HOME`: Path to the directory containing `magick.exe`
+- `LIBREOFFICE_PATH`: Path to the directory containing `soffice.com` / `soffice.exe` (e.g., `C:\Program Files\LibreOffice\program`)
 
 ## Format guide
 

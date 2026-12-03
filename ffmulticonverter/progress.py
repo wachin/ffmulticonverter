@@ -32,6 +32,7 @@ from PyQt5.QtWidgets import (
         )
 
 from ffmulticonverter import utils
+from ffmulticonverter.windows import windows_command_adapter, is_windows
 
 
 def _decode_process_output(data):
@@ -308,6 +309,10 @@ class Progress(QDialog):
 
         ffmpeg = self.parent.ffmpeg_path or 'ffmpeg'
 
+        # Apply Windows command adapter to convert command if on Windows
+        if is_windows():
+            command = windows_command_adapter(command) if command else ''
+
         # 'command' is a free-form string of ffmpeg args built by the UI/presets.
         extra_args = shlex.split(command, posix=not sys.platform.startswith('win')) if command else []
 
@@ -397,6 +402,9 @@ class Progress(QDialog):
 
         imgcmd = (imgcmd or '').strip()
         if imgcmd:
+            # Apply Windows command adapter to extra options
+            if is_windows():
+                imgcmd = windows_command_adapter(imgcmd)
             # imgcmd is a free-form string typed/selected in the UI
             args += shlex.split(imgcmd, posix=not sys.platform.startswith('win'))
 
