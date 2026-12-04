@@ -124,7 +124,8 @@ class ShowPresets(QDialog):
         self.presQLW.clear()
         for i in sorted([y.tag for y in self.root]):
             elem = self.root.find(i)
-            self.presQLW.addItem(utils.XmlListItem(i, elem))
+            label = elem[0].text if elem[0].text else i
+            self.presQLW.addItem(utils.XmlListItem(label, elem))
 
         self.presQLW.setCurrentRow(0)
         self.set_buttons_clear_lineEdits()
