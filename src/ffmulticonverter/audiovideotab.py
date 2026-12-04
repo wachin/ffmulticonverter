@@ -39,6 +39,7 @@ class AudioVideoTab(QWidget):
         self.DisableStream = self.tr('Disable')
 
         self.formats = config.video_formats
+        self.input_formats = config.video_formats
         frequency_values = [self.defaultStr] + config.video_frequency_values
         bitrate_values = [self.defaultStr] + config.video_bitrate_values
 
@@ -286,9 +287,10 @@ class AudioVideoTab(QWidget):
     def open_subtitle_file(self):
         fname = QFileDialog.getOpenFileName(
                 self, 'FF Multi Converter - ' + self.tr('Choose File'),
-                config.home, 'Subtitles (*.srt *.sub *.ssa *.ass)'
+                utils.get_last_folder(), 'Subtitles (*.srt *.sub *.ssa *.ass)'
                 )[0]
         if fname:
+            utils.set_last_folder(os.path.dirname(fname))
             self.embedQLE.setText(fname)
 
     def set_default_command(self):

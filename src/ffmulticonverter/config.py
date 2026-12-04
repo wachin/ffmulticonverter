@@ -75,8 +75,8 @@ document_formats = [
         'bib', 'csv', 'dif', 'doc', 'docm', 'docx', 'dot', 'dotx', 'epub',
         'fodp', 'fods', 'fodt', 'html', 'ltx', 'odp', 'ods', 'odt', 'otp',
         'ots', 'ott', 'pdf', 'pot', 'potx', 'pps', 'ppsx', 'ppt', 'pptx',
-        'rtf', 'sdc', 'sdw', 'txt', 'xls', 'xlsm', 'xlsx', 'xlt', 'xltx',
-        'xhtml', 'xml'
+        'png', 'jpg', 'jpeg', 'rtf', 'sdc', 'sdw', 'txt', 'xls', 'xlsm',
+        'xlsx', 'xlt', 'xltx', 'xhtml', 'xml'
         ]
 
 

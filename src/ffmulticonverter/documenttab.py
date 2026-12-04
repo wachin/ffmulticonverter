@@ -29,6 +29,7 @@ class DocumentTab(QWidget):
         super(DocumentTab, self).__init__(parent)
         self.name = 'Documents'
         self.formats = config.document_formats
+        self.input_formats = config.document_formats
 
         convertQL = QLabel(self.tr('Convert to:'))
         self.extQCB = QComboBox()

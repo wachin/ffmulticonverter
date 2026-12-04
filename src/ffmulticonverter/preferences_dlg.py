@@ -218,10 +218,11 @@ class Preferences(QDialog):
         if self.defaultQLE.isEnabled():
             _dir = QFileDialog.getExistingDirectory(
                     self, 'FF Multi Converter - ' +
-                    self.tr('Choose default output destination'), config.home
+                    self.tr('Choose default output destination'), utils.get_last_folder()
                     )
             if _dir:
                 self.defaultQLE.setText(_dir)
+                utils.set_last_folder(_dir)
 
     @staticmethod
     def plaintext_to_list(widget, formats=[]):

@@ -31,6 +31,7 @@ class ImageTab(QWidget):
         self.name = 'Images'
 
         self.formats = config.image_formats
+        self.input_formats = config.image_formats
         self.extra_img = config.image_extra_formats
 
         validator = QRegExpValidator(QRegExp(r'^[1-9]\d*'), self)

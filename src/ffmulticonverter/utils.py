@@ -25,7 +25,7 @@ import shlex
 import subprocess
 import time
 
-from PyQt5.QtCore import pyqtSignal, QSize, Qt
+from PyQt5.QtCore import pyqtSignal, QSize, Qt, QSettings
 from PyQt5.QtWidgets import (
     QAction, QLayout, QLineEdit, QListWidget, QListWidgetItem, QMenu,
     QSpacerItem, QWidget, QHBoxLayout, QVBoxLayout, QGridLayout
@@ -396,3 +396,25 @@ class FilesList(QListWidget):
             self.dropped.emit(links)
         else:
             event.ignore()
+
+#######################################################################
+# Remember the last folder used in file dialogs.
+#######################################################################
+
+def get_last_folder(key='last_folder'):
+    """Get the last folder that was used in a specific file dialog context."""
+    settings = QSettings()
+    last_folder = settings.value(key, None)
+    if last_folder is None:
+        from ffmulticonverter import config
+        return config.home
+    return last_folder
+
+
+def set_last_folder(folder, key='last_folder'):
+    """Save the folder as the last used folder for a specific context."""
+    if not folder:
+        return
+    settings = QSettings()
+    settings.setValue(key, folder)
+

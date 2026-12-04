@@ -49,6 +49,28 @@ Then run from a terminal in the root folder:
 python3 -m ffmulticonverter.ffmulticonverter
 ```
 
+### Run from source (Windows-specific options):
+
+**Option 1 - Using the launcher (recommended):**
+```powershell
+python launcher
+```
+
+**Option 2 - Using PYTHONPATH:**
+```powershell
+$env:PYTHONPATH = "src"; python -m ffmulticonverter.ffmulticonverter
+```
+
+**Option 3 - Running from inside src/ directory:**
+```powershell
+cd src; python -m ffmulticonverter.ffmulticonverter
+```
+
+**Option 4 - Using the bin entry point:**
+```powershell
+python bin\ffmulticonverter
+```
+
 ### Windows:
 
 FF Multi Converter for Windows needs three external command-line tools

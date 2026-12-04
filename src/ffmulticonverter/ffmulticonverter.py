@@ -340,6 +340,38 @@ class MainWindow(QMainWindow):
         self.filesList.clear()
         for i in self.fnames:
             self.filesList.addItem(i)
+        self.update_tab_availability()
+
+    def update_tab_availability(self):
+        """Enable or disable each tab based on the formats of the loaded files.
+
+        A tab stays enabled only if every added file's extension is supported
+        by that tab (i.e. the file can be used as input for the tab's
+        converter). When no files are loaded all tabs are enabled.
+        """
+        def supported_by(tab, ext):
+            formats = getattr(tab, 'input_formats', tab.formats)
+            return ext in formats or ext in getattr(tab, 'extra_img', [])
+
+        if not self.fnames:
+            for index in range(len(self.tabs)):
+                self.tabWidget.setTabEnabled(index, True)
+            return
+
+        exts = [os.path.splitext(name)[1].lstrip('.').lower()
+                for name in self.fnames]
+
+        for index, tab in enumerate(self.tabs):
+            enabled = all(supported_by(tab, ext) for ext in exts)
+            self.tabWidget.setTabEnabled(index, enabled)
+
+        # If the current tab became disabled, move to the first enabled one.
+        current = self.tabWidget.currentIndex()
+        if not self.tabWidget.isTabEnabled(current):
+            for index in range(len(self.tabs)):
+                if self.tabWidget.isTabEnabled(index):
+                    self.tabWidget.setCurrentIndex(index)
+                    break
 
     def filesList_add(self):
         filters  = 'All Files (*);;'
@@ -351,13 +383,14 @@ class MainWindow(QMainWindow):
                 ' *.'.join(self.document_tab.formats))
 
         fnames = QFileDialog.getOpenFileNames(self, 'FF Multi Converter - ' +
-                self.tr('Choose File'), config.home, filters,
+                self.tr('Choose File'), utils.get_last_folder('last_folder_open'), filters,
                 options=QFileDialog.HideNameFilterDetails)[0]
 
         if fnames:
             for i in fnames:
                 if not i in self.fnames:
                     self.fnames.append(i)
+            utils.set_last_folder(os.path.dirname(fnames[0]), 'last_folder_open')
             self.filesList_update()
 
     def filesList_add_dragged(self, links):
@@ -392,9 +425,10 @@ class MainWindow(QMainWindow):
             output = QFileDialog.getExistingDirectory(
                     self, 'FF Multi Converter - ' +
                     self.tr('Choose output destination'),
-                    config.home)
+                    utils.get_last_folder('last_folder_output'))
             if output:
                 self.toQLE.setText(output)
+                utils.set_last_folder(output, 'last_folder_output')
 
     def import_presets(self):
         presets_dlgs.ShowPresets().import_presets()

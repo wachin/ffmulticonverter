@@ -251,7 +251,7 @@ class ShowPresets(QDialog):
                 'presets will be deleted.\nAre you sure that you want to '
                 'continue?'), QMessageBox.Yes|QMessageBox.Cancel)
         if reply == QMessageBox.Yes:
-            fname = QFileDialog.getOpenFileName(self, title, config.home)[0]
+            fname = QFileDialog.getOpenFileName(self, title, utils.get_last_folder())[0]
             if fname:
                 msg = self.tr('Successful import!')
                 try:
@@ -262,12 +262,13 @@ class ShowPresets(QDialog):
                     self.root = self.tree.getroot()
                     self.save_tree()
                 QMessageBox.information(self, title, msg)
+                utils.set_last_folder(os.path.dirname(fname))
 
     def export_presets(self):
         """Export the xml tree."""
         fname = QFileDialog.getSaveFileName(
                 self, 'FF Multi Converter - ' + self.tr('Export presets'),
-                config.home + '/presets-' + time.strftime("%Y-%m-%d") + '.xml'
+                utils.get_last_folder() + '/presets-' + time.strftime("%Y-%m-%d") + '.xml'
                 )[0]
         if fname:
             self.load_xml()
@@ -276,6 +277,7 @@ class ShowPresets(QDialog):
                     etree.ElementTree(self.root).write(_file)
                 except:
                     pass
+            utils.set_last_folder(os.path.dirname(fname))
 
     def reset(self):
         """Import the default xml tree."""
