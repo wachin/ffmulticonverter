@@ -25,6 +25,7 @@ from PyQt5.QtWidgets import (
 
 from ffmulticonverter import utils
 from ffmulticonverter import config
+from ffmulticonverter import presets_dlgs
 from ffmulticonverter.windows import windows_command_adapter, is_windows
 
 
