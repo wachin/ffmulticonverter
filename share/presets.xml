@@ -240,34 +240,34 @@
     <extension>webm</extension>
     <category>VP9</category>
   </VideoVP9Small>
-  <VideoYouTube1080p30>
-    <label>YouTube 1080p30</label>
-    <params>-vf scale=w=1920:h=1080:force_original_aspect_ratio=decrease -r 30 -c:v libx264 -preset medium -crf 21 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart</params>
-    <extension>mp4</extension>
-    <category>H.264</category>
-  </VideoYouTube1080p30>
-  <VideoYouTube4K30>
-    <label>YouTube 4K30</label>
-    <params>-vf scale=w=3840:h=2160:force_original_aspect_ratio=decrease -r 30 -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart</params>
-    <extension>mp4</extension>
-    <category>H.264</category>
-  </VideoYouTube4K30>
   <VideoTikTok1080p>
-    <label>TikTok 1080p vertical</label>
+    <label>Video TikTok 1080p</label>
     <params>-vf "scale=w=1080:h=1920:force_original_aspect_ratio=decrease" -r 30 -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart</params>
     <extension>mp4</extension>
     <category>H.264</category>
   </VideoTikTok1080p>
   <VideoFacebook1080p>
-    <label>Facebook 1080p</label>
+    <label>Video Facebook 1080p</label>
     <params>-vf scale=w=1920:h=1080:force_original_aspect_ratio=decrease -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart</params>
     <extension>mp4</extension>
     <category>H.264</category>
   </VideoFacebook1080p>
   <VideoInstagram1080p>
-    <label>Instagram 1080p</label>
+    <label>Video Instagram 1080p</label>
     <params>-vf "scale=w=1080:h=1080:force_original_aspect_ratio=decrease" -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart</params>
     <extension>mp4</extension>
     <category>H.264</category>
   </VideoInstagram1080p>
+  <VideoYouTube1080p30>
+    <label>Video Youtube 1080p 30</label>
+    <params>-vf scale=w=1920:h=1080:force_original_aspect_ratio=decrease -r 30 -c:v libx264 -preset medium -crf 21 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart</params>
+    <extension>mp4</extension>
+    <category>H.264</category>
+  </VideoYouTube1080p30>
+  <VideoYouTube4K30>
+    <label>Video Youtube 4K 30</label>
+    <params>-vf scale=w=3840:h=2160:force_original_aspect_ratio=decrease -r 30 -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart</params>
+    <extension>mp4</extension>
+    <category>H.264</category>
+  </VideoYouTube4K30>
 </presets>
