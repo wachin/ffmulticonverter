@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+import sys
+import os
+sys.path.insert(0, os.path.abspath('src'))
 import ffmulticonverter
 try:
     from setuptools import setup
@@ -14,6 +17,7 @@ data_files = [('share/applications/', ['share/ffmulticonverter.desktop']),
 
 setup(
     name = ffmulticonverter.__name__,
+    package_dir = {'': 'src'},
     packages = [ffmulticonverter.__name__],
     scripts = ['bin/ffmulticonverter'],
     data_files = data_files,

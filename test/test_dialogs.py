@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 
 import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
 from PyQt5.QtWidgets import QApplication
 
-sys.path.append('..')
 # from ffmulticonverter import qrc_resources
 from ffmulticonverter.about_dlg import AboutDialog
 from ffmulticonverter.presets_dlgs import ShowPresets
