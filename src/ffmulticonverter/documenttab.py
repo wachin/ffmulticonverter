@@ -92,8 +92,11 @@ class DocumentTab(QWidget):
         self.formats = config.document_formats
         self.input_formats = config.document_formats
         self.cached_pdf_files = []
+        self.total_pdf_pages = 0
         self.last_output_folder = None
         self.worker = None
+        self.pdf_split_completed = False
+        self.extracted_pages_folder = None
 
         # Standard document conversion controls (Row 1)
         self.convertQL = QLabel(self.tr('Convert to:'))
@@ -181,6 +184,15 @@ class DocumentTab(QWidget):
 
         container_layout.addLayout(sep_layout)
 
+        # Convert all pages row
+        convert_all_layout = QHBoxLayout()
+        self.convert_all_btn = QPushButton(self.tr('Convert all {0} PDF pages').format(self.total_pdf_pages))
+        self.convert_all_btn.setEnabled(False)
+        self.convert_all_btn.setVisible(False)
+        convert_all_layout.addWidget(self.convert_all_btn)
+        convert_all_layout.addStretch()
+        container_layout.addLayout(convert_all_layout)
+
         # Status line + Open output folder button
         status_layout = QHBoxLayout()
         self.status_label = QLabel(self.tr('Ready'))
@@ -218,6 +230,7 @@ class DocumentTab(QWidget):
         self.dpiQSB.valueChanged.connect(self._on_dpi_spinbox_changed)
         self.quality_slider.valueChanged.connect(lambda v: self.quality_val_label.setText(str(v)))
         self.separate_btn.clicked.connect(self.start_pdf_split)
+        self.convert_all_btn.clicked.connect(self.convert_all_pages)
         self.open_folder_btn.clicked.connect(self._on_open_folder_clicked)
 
         self._on_pdf_split_format_changed(self.pdf_split_extQCB.currentIndex())
@@ -229,6 +242,33 @@ class DocumentTab(QWidget):
 
         self.pdf_split_extQCB.setEnabled(checked)
         self.pdf_container.setVisible(checked)
+
+        self.pdf_split_completed = False
+
+        if checked:
+            self.separate_btn.setEnabled(True)
+            self.convert_all_btn.setVisible(True)
+            self.convert_all_btn.setEnabled(False)
+            self.convert_all_btn.setText(
+                self.tr('Convert all {0} PDF pages').format(self.total_pdf_pages)
+            )
+            # Phase 1: Separate pages button blinks, convert_all_btn disabled
+            if hasattr(self.parent, 'pdf_blink_timer'):
+                if not self.parent.pdf_blink_timer.isActive():
+                    self.parent.pdf_blink_timer.start()
+        else:
+            # Reset the two-step PDF workflow
+            self.separate_btn.setEnabled(True)
+            self.separate_btn.setStyleSheet('')
+            self.convert_all_btn.setVisible(False)
+            self.convert_all_btn.setEnabled(False)
+            self.convert_all_btn.setStyleSheet('')
+            if hasattr(self.parent, 'pdf_blink_timer'):
+                self.parent.pdf_blink_timer.stop()
+                self.parent.pdf_blink_state = False
+
+        if hasattr(self.parent, 'update_pdf_split_button_state'):
+            self.parent.update_pdf_split_button_state()
 
     def _on_pdf_split_format_changed(self, index=0):
         """Enable quality slider only for lossy image formats (jpg, webp)."""
@@ -291,13 +331,18 @@ class DocumentTab(QWidget):
     def update_for_pdf(self, pdf_files):
         """Update UI state when PDF files are loaded or cleared."""
         self.cached_pdf_files = pdf_files
+        self.pdf_split_completed = False
+        self.extracted_pages_folder = None
 
         if not pdf_files:
+            self.total_pdf_pages = 0
             self.pdf_split_chb.setEnabled(False)
             if self.pdf_split_chb.isChecked():
                 self.pdf_split_chb.setChecked(False)
             self.pdf_pages_label.setText('')
             self._update_dpi_hint()
+            if hasattr(self.parent, 'update_pdf_split_button_state'):
+                self.parent.update_pdf_split_button_state()
             return
 
         self.pdf_split_chb.setEnabled(True)
@@ -322,6 +367,8 @@ class DocumentTab(QWidget):
             except Exception:
                 unreadable_pdfs += 1
 
+        self.total_pdf_pages = total_pages
+
         if len(pdf_files) == 1:
             if readable_pdfs == 1:
                 self.pdf_pages_label.setText(self.tr('PDF info: {0}').format(first_pdf_info))
@@ -342,6 +389,8 @@ class DocumentTab(QWidget):
                 )
 
         self._update_dpi_hint()
+        if hasattr(self.parent, 'update_pdf_split_button_state'):
+            self.parent.update_pdf_split_button_state()
 
     def get_pdf_split_options(self):
         """Get current PDF split options."""
@@ -445,6 +494,13 @@ class DocumentTab(QWidget):
         self.status_label.setText(self.tr('Separating pages...'))
         self.status_label.setStyleSheet('')
 
+        # Blink the separate button while separating pages
+        if hasattr(self.parent, '_toggle_pdf_button_blink'):
+            if not self.parent.pdf_blink_timer.isActive():
+                self.parent.pdf_blink_timer.start()
+        if not self.parent.pdf_blink_timer.isActive():
+            pass
+
         fmt = self.pdf_split_extQCB.currentText()
         dpi = self.dpiQSB.value()
         quality = self.quality_slider.value()
@@ -462,10 +518,32 @@ class DocumentTab(QWidget):
             self.status_label.setText(self.tr('Separating {0}/{1}...').format(done, total))
 
     def _on_split_finished(self, ok_count, total_count, target_folder, errors, non_pdf_skipped=0):
-        self.separate_btn.setEnabled(True)
         self.progress_bar.setValue(100)
-
         self.update_split_results(ok_count, total_count, target_folder, errors, non_pdf_skipped)
+
+        # After separation is done, enable the convert-all button and start its blinking
+        if ok_count == total_count and total_count > 0 and len(errors) == 0:
+            self.separate_btn.setEnabled(True)
+            self.separate_btn.setStyleSheet('')
+            self.convert_all_btn.setVisible(True)
+            self.convert_all_btn.setEnabled(True)
+            self.pdf_split_completed = True
+            self.extracted_pages_folder = target_folder
+
+            # Update convert all button label
+            self.convert_all_btn.setText(self.tr('Convert all {0} PDF pages').format(total_count))
+            if hasattr(self.parent, '_toggle_pdf_button_blink'):
+                if not self.parent.pdf_blink_timer.isActive():
+                    self.parent.pdf_blink_timer.start()
+        else:
+            self.separate_btn.setEnabled(True)
+            self.separate_btn.setStyleSheet('')
+            self.convert_all_btn.setVisible(False)
+            self.convert_all_btn.setEnabled(False)
+            self.convert_all_btn.setStyleSheet('')
+            if hasattr(self.parent, 'pdf_blink_timer'):
+                self.parent.pdf_blink_timer.stop()
+                self.parent.pdf_blink_state = False
 
     def update_split_results(self, ok_count, total_count, target_folder, errors, non_pdf_skipped=0):
         skipped_str = self.tr(' ({0} non-PDF files skipped)').format(non_pdf_skipped) if non_pdf_skipped > 0 else ''
@@ -488,6 +566,36 @@ class DocumentTab(QWidget):
                 self.tr('Error: {0} of {1} pages saved. {2}{3}').format(ok_count, total_count, err_msg, skipped_str)
             )
             self.status_label.setStyleSheet('color: red; font-weight: bold;')
+
+    def convert_all_pages(self):
+        """Final step of PDF multi-page conversion."""
+        if not self.pdf_split_completed:
+            # If separation hasn't run yet, run it
+            self.start_pdf_split()
+            return
+
+        # Stop blinking timers and clear styles
+        if hasattr(self.parent, 'pdf_blink_timer'):
+            self.parent.pdf_blink_timer.stop()
+            self.parent.pdf_blink_state = False
+
+        self.separate_btn.setStyleSheet('')
+        self.convert_all_btn.setStyleSheet('')
+
+        total = self.total_pdf_pages
+        folder = self.extracted_pages_folder or self.last_output_folder
+        self.status_label.setText(
+            self.tr('Successfully converted all {0} PDF pages! Saved in: {1}').format(total, folder)
+        )
+        self.status_label.setStyleSheet('color: green; font-weight: bold;')
+        self.open_folder_btn.setVisible(True)
+        self.open_folder_btn.setEnabled(True)
+
+        QMessageBox.information(
+            self,
+            'FF Multi Converter',
+            self.tr('Successfully converted all {0} PDF pages to images!\nSaved in:\n{1}').format(total, folder)
+        )
 
     def _on_open_folder_clicked(self):
         if self.last_output_folder and os.path.exists(self.last_output_folder):

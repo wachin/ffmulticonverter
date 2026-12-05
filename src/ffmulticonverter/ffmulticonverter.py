@@ -94,10 +94,17 @@ class MainWindow(QMainWindow):
         self.origQCB = QCheckBox(
                 self.tr('Save each file in the same\nfolder as input file'))
         self.deleteQCB = QCheckBox(self.tr('Delete original'))
-        convertQPB = QPushButton(self.tr('&Convert'))
+        self.convertQPB = QPushButton(self.tr('&Convert'))
+
+        # Timer for blinking border effect on active PDF button
+        self.pdf_blink_state = False
+        from PyQt5.QtCore import QTimer
+        self.pdf_blink_timer = QTimer(self)
+        self.pdf_blink_timer.setInterval(600)
+        self.pdf_blink_timer.timeout.connect(self._toggle_pdf_button_blink)
 
         hlayout3 = utils.add_to_layout('h', self.origQCB, self.deleteQCB, None)
-        hlayout4 = utils.add_to_layout('h', None, convertQPB)
+        hlayout4 = utils.add_to_layout('h', None, self.convertQPB)
         final_layout = utils.add_to_layout(
                 'v', hlayout1, self.tabWidget, hlayout2, hlayout3, hlayout4)
 
@@ -210,7 +217,7 @@ class MainWindow(QMainWindow):
         self.origQCB.toggled.connect(
                 lambda: self.toQLE.setEnabled(not self.origQCB.isChecked()))
         self.toQTB.clicked.connect(self.get_output_folder)
-        convertQPB.clicked.connect(convertAction.triggered)
+        self.convertQPB.clicked.connect(convertAction.triggered)
 
         del_shortcut = QShortcut(self)
         del_shortcut.setKey(Qt.Key_Delete)
@@ -223,10 +230,37 @@ class MainWindow(QMainWindow):
 
         self.audiovideo_tab.set_default_command()
         self.image_tab.set_default_command()
-        self.toQLE.setText(self.default_output)
+
+        last_out = utils.get_last_folder('last_folder_output')
+        if last_out and os.path.exists(last_out):
+            self.toQLE.setText(last_out)
+        else:
+            self.toQLE.setText(self.default_output)
 
         self.filesList_update()
 
+
+
+    def _toggle_pdf_button_blink(self):
+        """Toggle the blinking border effect on active PDF action button."""
+        if not (self.document_tab.total_pdf_pages > 0 and self.document_tab.pdf_split_chb.isChecked()):
+            self.pdf_blink_timer.stop()
+            self.pdf_blink_state = False
+            self.document_tab.separate_btn.setStyleSheet("")
+            self.document_tab.convert_all_btn.setStyleSheet("")
+            return
+
+        self.pdf_blink_state = not self.pdf_blink_state
+        border_style = "border: 2px solid #ff0000;" if self.pdf_blink_state else "border: 2px solid #00ff00;"
+
+        if getattr(self.document_tab, 'pdf_split_completed', False):
+            # Phase 2: Convert all pages button blinks, separate_btn is normal
+            self.document_tab.separate_btn.setStyleSheet("")
+            self.document_tab.convert_all_btn.setStyleSheet(border_style)
+        else:
+            # Phase 1: Separate pages button blinks, convert_all_btn is normal/disabled
+            self.document_tab.separate_btn.setStyleSheet(border_style)
+            self.document_tab.convert_all_btn.setStyleSheet("")
 
     def parse_cla(self):
         """Parse command line arguments."""
@@ -344,6 +378,7 @@ class MainWindow(QMainWindow):
 
         pdf_files = [f for f in self.fnames if f.lower().endswith('.pdf')]
         self.document_tab.update_for_pdf(pdf_files)
+        self.update_pdf_split_button_state()
 
     def update_tab_availability(self):
         """Enable or disable each tab based on the formats of the loaded files.
@@ -381,6 +416,20 @@ class MainWindow(QMainWindow):
                 if self.tabWidget.isTabEnabled(index):
                     self.tabWidget.setCurrentIndex(index)
                     break
+
+    def update_pdf_split_button_state(self):
+        """Disable main Convert button and start/stop blinking timer when PDF split mode is active."""
+        is_pdf_mode = self.document_tab.total_pdf_pages > 0 and self.document_tab.pdf_split_chb.isChecked()
+        self.convertQPB.setEnabled(not is_pdf_mode)
+
+        if is_pdf_mode:
+            if not self.pdf_blink_timer.isActive():
+                self.pdf_blink_timer.start()
+        else:
+            self.pdf_blink_timer.stop()
+            self.pdf_blink_state = False
+            self.document_tab.separate_btn.setStyleSheet("")
+            self.document_tab.convert_all_btn.setStyleSheet("")
 
     def filesList_add(self):
         filters  = 'All Files (*);;'
