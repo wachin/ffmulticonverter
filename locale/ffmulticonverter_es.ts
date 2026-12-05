@@ -251,17 +251,144 @@
     <message>
         <location filename="../ffmulticonverter/documenttab.py" line="52"/>
         <source>Error!</source>
-        <translation>Error!</translation>
+        <translation>¡Error!</translation>
     </message>
     <message>
         <location filename="../ffmulticonverter/documenttab.py" line="33"/>
         <source>Convert to:</source>
-        <translation type="unfinished"/>
+        <translation>Convertir a:</translation>
     </message>
     <message>
-        <location filename="../ffmulticonverter/documenttab.py" line="52"/>
-        <source>Unocov is not installed!</source>
-        <translation type="unfinished"/>
+        <source>unoconv is not installed!</source>
+        <translation>¡unoconv no está instalado!</translation>
+    </message>
+    <message>
+        <source>LibreOffice (soffice) is not available in PATH!</source>
+        <translation>¡LibreOffice (soffice) no está disponible en el PATH!</translation>
+    </message>
+    <message>
+        <source>Convert multi-page PDF to:</source>
+        <translation>Convertir PDF multipágina a:</translation>
+    </message>
+    <message>
+        <source>Resolution:</source>
+        <translation>Resolución:</translation>
+    </message>
+    <message>
+        <source>Screen - 72 DPI</source>
+        <translation>Pantalla - 72 DPI</translation>
+    </message>
+    <message>
+        <source>Low - 100 DPI</source>
+        <translation>Baja - 100 DPI</translation>
+    </message>
+    <message>
+        <source>Medium - 150 DPI</source>
+        <translation>Media - 150 DPI</translation>
+    </message>
+    <message>
+        <source>High - 300 DPI (default)</source>
+        <translation>Alta - 300 DPI (predeterminado)</translation>
+    </message>
+    <message>
+        <source>Very high - 600 DPI</source>
+        <translation>Muy alta - 600 DPI</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalizada</translation>
+    </message>
+    <message>
+        <source>Quality:</source>
+        <translation>Calidad:</translation>
+    </message>
+    <message>
+        <source>Separate pages</source>
+        <translation>Separar páginas</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>Listo</translation>
+    </message>
+    <message>
+        <source>Open output folder</source>
+        <translation>Abrir carpeta de salida</translation>
+    </message>
+    <message>
+        <source>Higher DPI = sharper but larger files and slower conversion</source>
+        <translation>Mayor DPI = más nítido pero archivos más grandes y conversión más lenta</translation>
+    </message>
+    <message>
+        <source>PNG is lossless; JPG and WebP support quality adjustment</source>
+        <translation>PNG es sin pérdida; JPG y WebP admiten ajuste de calidad</translation>
+    </message>
+    <message>
+        <source>Quality setting only affects lossy formats (JPG, WebP)</source>
+        <translation>El ajuste de calidad solo afecta a formatos con pérdida (JPG, WebP)</translation>
+    </message>
+    <message>
+        <source>PyMuPDF (pymupdf) is not installed! Please install it to convert multi-page PDFs to images.</source>
+        <translation>¡PyMuPDF (pymupdf) no está instalado! Por favor instálelo para convertir PDFs multipágina a imágenes.</translation>
+    </message>
+    <message>
+        <source>Pillow is not installed! Please install it to convert multi-page PDFs to images.</source>
+        <translation>¡Pillow no está instalado! Por favor instálelo para convertir PDFs multipágina a imágenes.</translation>
+    </message>
+    <message>
+        <source>High Resolution Warning</source>
+        <translation>Advertencia de alta resolución</translation>
+    </message>
+    <message>
+        <source>The chosen DPI will result in ~{0:.1f} megapixels per page ({1}x{2} px).\nThis may take a long time or use significant memory. Continue?</source>
+        <translation>El DPI elegido resultará en ~{0:.1f} megapíxeles por página ({1}x{2} px).\nEsto puede llevar mucho tiempo o usar memoria significativa. ¿Continuar?</translation>
+    </message>
+    <message>
+        <source>You must choose an output folder!</source>
+        <translation>¡Debe elegir una carpeta de salida!</translation>
+    </message>
+    <message>
+        <source>Output folder does not exists!</source>
+        <translation>¡La carpeta de salida no existe!</translation>
+    </message>
+    <message>
+        <source>No PDF files found in conversion list!</source>
+        <translation>¡No se encontraron archivos PDF en la lista de conversión!</translation>
+    </message>
+    <message>
+        <source>Separating pages...</source>
+        <translation>Separando páginas...</translation>
+    </message>
+    <message>
+        <source>Separating {0}/{1}...</source>
+        <translation>Separando {0}/{1}...</translation>
+    </message>
+    <message>
+        <source> ({0} non-PDF files skipped)</source>
+        <translation> (se omitieron {0} archivos que no son PDF)</translation>
+    </message>
+    <message>
+        <source>OK: {0} of {1} pages saved in: {2}{3}</source>
+        <translation>OK: {0} de {1} páginas guardadas en: {2}{3}</translation>
+    </message>
+    <message>
+        <source>Error: {0} of {1} pages saved. {2}{3}</source>
+        <translation>Error: {0} de {1} páginas guardadas. {2}{3}</translation>
+    </message>
+    <message>
+        <source>PDF info: {0}</source>
+        <translation>Información del PDF: {0}</translation>
+    </message>
+    <message>
+        <source>PDF info: {0} - password protected / cannot be read</source>
+        <translation>Información del PDF: {0} - protegido por contraseña / no se puede leer</translation>
+    </message>
+    <message>
+        <source>PDF info: {0} PDFs - {1} pages in total</source>
+        <translation>Información del PDF: {0} PDFs - {1} páginas en total</translation>
+    </message>
+    <message>
+        <source>PDF info: {0} PDFs ({1} unreadable) - {2} pages in total</source>
+        <translation>Información del PDF: {0} PDFs ({1} no leíbles) - {2} páginas en total</translation>
     </message>
 </context>
 <context>

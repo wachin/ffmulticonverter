@@ -139,6 +139,13 @@ class Progress(QDialog):
         """Collect conversion data from parents' widgets."""
         if self._type == 'AudioVideo':
             self.cmd = self.tab.commandQLE.text()
+        elif self._type == 'Documents':
+            # Multi-page PDF to image extraction options
+            pdf_opts = self.tab.get_pdf_split_options()
+            self.pdf_split = pdf_opts['enabled']
+            self.pdf_split_format = pdf_opts['format']
+            self.pdf_split_dpi = pdf_opts['dpi']
+            self.pdf_split_quality = pdf_opts.get('quality', 95)
         elif self._type == 'Images':
             width = self.tab.widthQLE.text()
             self.size = ''
@@ -272,6 +279,31 @@ class Progress(QDialog):
                 conv_func = self.convert_image
                 params = (from_file, to_file, self.size, self.mntaspect,
                           self.imgcmd)
+            elif self._type == 'Documents':
+                pdf_opts = self.tab.get_pdf_split_options()
+                if pdf_opts['enabled']:
+                    clean_from = from_file[1:-1] if from_file.startswith('"') and from_file.endswith('"') else from_file
+                    if not clean_from.lower().endswith('.pdf'):
+                        # Skip non-PDF files in PDF split mode
+                        self.file_converted_signal.emit()
+                        return
+
+                    if self._convert_multi_pdf_to_images(
+                        from_file, to_file, pdf_opts['format'], pdf_opts['dpi'], pdf_opts.get('quality', 95)
+                    ):
+                        self.ok += 1
+                        if self.delete and not from_file == to_file:
+                            try:
+                                os.remove(clean_from)
+                            except OSError:
+                                pass
+                    else:
+                        self.error += 1
+                    self.file_converted_signal.emit()
+                    return
+                else:
+                    conv_func = self.convert_document
+                    params = (from_file, to_file)
             else:
                 conv_func = self.convert_document
                 params = (from_file, to_file)
@@ -290,6 +322,28 @@ class Progress(QDialog):
 
         self.thread = threading.Thread(target=convert)
         self.thread.start()
+
+    def _convert_multi_pdf_to_images(self, from_file, to_file, image_format, dpi, quality=95):
+        """Convert multi-page PDF to individual image files using utils.pdf_pages_to_images."""
+        clean_from = from_file[1:-1] if from_file.startswith('"') and from_file.endswith('"') else from_file
+        clean_to = to_file[1:-1] if to_file.startswith('"') and to_file.endswith('"') else to_file
+
+        if hasattr(self.parent, 'origQCB') and self.parent.origQCB.isChecked():
+            out_dir = os.path.dirname(clean_from) or os.getcwd()
+        else:
+            out_dir = os.path.dirname(clean_to) or os.getcwd()
+
+        overwrite = getattr(self.parent, 'overwrite_existing', True)
+
+        ok_count, total_count, target_folder, errors = utils.pdf_pages_to_images(
+            clean_from, out_dir, image_format, dpi, quality,
+            overwrite_existing=overwrite
+        )
+
+        if hasattr(self.tab, 'update_split_results'):
+            self.tab.update_split_results(ok_count, total_count, target_folder, errors)
+
+        return ok_count > 0 and len(errors) == 0
 
     def convert_video(self, from_file, to_file, command):
         """

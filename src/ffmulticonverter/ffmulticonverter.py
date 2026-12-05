@@ -342,6 +342,9 @@ class MainWindow(QMainWindow):
             self.filesList.addItem(i)
         self.update_tab_availability()
 
+        pdf_files = [f for f in self.fnames if f.lower().endswith('.pdf')]
+        self.document_tab.update_for_pdf(pdf_files)
+
     def update_tab_availability(self):
         """Enable or disable each tab based on the formats of the loaded files.
 
@@ -361,8 +364,14 @@ class MainWindow(QMainWindow):
         exts = [os.path.splitext(name)[1].lstrip('.').lower()
                 for name in self.fnames]
 
+        # If any PDF file is loaded, disable Images tab so only Documents tab is available
+        has_pdf = any(ext == 'pdf' for ext in exts)
+
         for index, tab in enumerate(self.tabs):
-            enabled = all(supported_by(tab, ext) for ext in exts)
+            if has_pdf and tab.name == 'Images':
+                enabled = False
+            else:
+                enabled = all(supported_by(tab, ext) for ext in exts)
             self.tabWidget.setTabEnabled(index, enabled)
 
         # If the current tab became disabled, move to the first enabled one.

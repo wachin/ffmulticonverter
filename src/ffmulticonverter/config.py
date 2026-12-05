@@ -75,8 +75,12 @@ document_formats = [
         'bib', 'csv', 'dif', 'doc', 'docm', 'docx', 'dot', 'dotx', 'epub',
         'fodp', 'fods', 'fodt', 'html', 'ltx', 'odp', 'ods', 'odt', 'otp',
         'ots', 'ott', 'pdf', 'pot', 'potx', 'pps', 'ppsx', 'ppt', 'pptx',
-        'png', 'jpg', 'jpeg', 'rtf', 'sdc', 'sdw', 'txt', 'xls', 'xlsm',
+        'rtf', 'sdc', 'sdw', 'txt', 'xls', 'xlsm',
         'xlsx', 'xlt', 'xltx', 'xhtml', 'xml'
+        ]
+
+pdf_split_formats = [
+        'png', 'jpg', 'webp', 'tiff', 'bmp', 'gif', 'ppm'
         ]
 
 

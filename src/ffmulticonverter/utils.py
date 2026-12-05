@@ -418,3 +418,138 @@ def set_last_folder(folder, key='last_folder'):
     settings = QSettings()
     settings.setValue(key, folder)
 
+
+def pdf_pages_to_images(
+    pdf_path, out_dir, fmt, dpi, quality, progress_cb=None, cancel_flag=None,
+    overwrite_existing=True
+):
+    """
+    Convert multi-page PDF to individual image files using PyMuPDF and Pillow.
+
+    Args:
+        pdf_path (str): Input PDF file path.
+        out_dir (str): Base destination directory.
+        fmt (str): Target image format extension ('png', 'jpg', 'webp', 'tiff', 'bmp', 'gif', 'ppm').
+        dpi (int): Rendering DPI resolution (72-600).
+        quality (int): Quality value for lossy formats (1-100).
+        progress_cb (callable, optional): Callback signature progress_cb(current_page, total_pages).
+        cancel_flag (callable or Event, optional): Signal/check if process cancelled.
+        overwrite_existing (bool): If False, appends _2, _3 to folder name if exists with files.
+
+    Returns:
+        tuple: (ok_count, total_pages, target_dir, errors_list)
+    """
+    clean_pdf_path = pdf_path.strip('"').strip("'") if isinstance(pdf_path, str) else pdf_path
+
+    if not os.path.isfile(clean_pdf_path):
+        return (0, 0, out_dir, ["File does not exist: {0}".format(clean_pdf_path)])
+
+    try:
+        import fitz
+    except ImportError:
+        return (0, 0, out_dir, ["PyMuPDF (fitz) is not installed."])
+
+    try:
+        from PIL import Image
+    except ImportError:
+        Image = None
+
+    try:
+        doc = fitz.open(clean_pdf_path)
+    except Exception as e:
+        return (0, 0, out_dir, ["Could not open PDF: {0}".format(str(e))])
+
+    try:
+        if getattr(doc, 'is_encrypted', False) or getattr(doc, 'needs_pass', False):
+            return (0, 0, out_dir, ["PDF is password-protected or encrypted."])
+
+        total_pages = len(doc)
+        if total_pages == 0:
+            return (0, 0, out_dir, ["PDF file contains no pages."])
+
+        pdf_name = os.path.splitext(os.path.basename(clean_pdf_path))[0]
+        folder_name = "{0}_pages".format(pdf_name)
+        target_dir = os.path.join(out_dir, folder_name)
+
+        if not overwrite_existing:
+            candidate = target_dir
+            counter = 1
+            while os.path.exists(candidate) and os.listdir(candidate):
+                counter += 1
+                candidate = "{0}_{1}".format(target_dir, counter)
+            target_dir = candidate
+
+        os.makedirs(target_dir, exist_ok=True)
+
+        digits = max(3, len(str(total_pages)))
+        fmt_lower = fmt.lower().lstrip('.')
+        ok_count = 0
+        errors = []
+
+        for page_idx in range(total_pages):
+            is_cancelled = False
+            if cancel_flag is not None:
+                if callable(cancel_flag):
+                    is_cancelled = cancel_flag()
+                elif hasattr(cancel_flag, 'is_set'):
+                    is_cancelled = cancel_flag.is_set()
+                elif isinstance(cancel_flag, bool):
+                    is_cancelled = cancel_flag
+            if is_cancelled:
+                errors.append("Conversion cancelled by user")
+                break
+
+            try:
+                page = doc[page_idx]
+                pix = page.get_pixmap(dpi=dpi, alpha=False)
+
+                page_num_str = str(page_idx + 1).zfill(digits)
+                filename = "{0}_page_{1}.{2}".format(pdf_name, page_num_str, fmt_lower)
+                out_filepath = os.path.join(target_dir, filename)
+
+                if fmt_lower == 'png':
+                    pix.save(out_filepath)
+                elif fmt_lower in ('jpg', 'jpeg'):
+                    saved = False
+                    try:
+                        pix.save(out_filepath, jpg_quality=quality)
+                        saved = True
+                    except Exception:
+                        pass
+                    if not saved:
+                        if Image is None:
+                            raise RuntimeError("Pillow module is required to save JPG with quality settings.")
+                        img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+                        img.save(out_filepath, format='JPEG', quality=quality)
+                else:
+                    if Image is None:
+                        raise RuntimeError("Pillow module is required to save {0} format.".format(fmt_lower))
+                    img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+                    save_kwargs = {}
+                    if fmt_lower == 'webp':
+                        save_kwargs['quality'] = quality
+                        save_kwargs['format'] = 'WEBP'
+                    elif fmt_lower in ('tiff', 'tif'):
+                        save_kwargs['format'] = 'TIFF'
+                    elif fmt_lower == 'bmp':
+                        save_kwargs['format'] = 'BMP'
+                    elif fmt_lower == 'gif':
+                        save_kwargs['format'] = 'GIF'
+                    elif fmt_lower == 'ppm':
+                        save_kwargs['format'] = 'PPM'
+                    else:
+                        save_kwargs['format'] = fmt_lower.upper()
+                    img.save(out_filepath, **save_kwargs)
+
+                ok_count += 1
+            except Exception as err:
+                errors.append("Page {0}: {1}".format(page_idx + 1, str(err)))
+
+            if progress_cb:
+                progress_cb(page_idx + 1, total_pages)
+
+        return (ok_count, total_pages, target_dir, errors)
+    finally:
+        doc.close()
+
+

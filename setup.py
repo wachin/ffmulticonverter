@@ -29,6 +29,11 @@ setup(
     platforms = ffmulticonverter.__platforms__,
     url = ffmulticonverter.__url__,
     download_url = ffmulticonverter.__download_url__,
+    install_requires=[
+        'PyQt5',
+        'pymupdf',
+        'pillow',
+    ],
     keywords = ['convert', 'file format', 'extension', 'audio', 'video',
                 'images', 'documents', 'ffmpeg', 'imagemagick', 'unoconv',
                 'libreoffice'],
