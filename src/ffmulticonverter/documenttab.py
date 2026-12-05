@@ -81,6 +81,16 @@ class PdfSplitWorker(QThread):
                 last_folder = target_folder
             all_errors.extend(errors)
 
+            # Also copy/save the source PDF into the target output folder if not using original dir
+            if not self.orig_dir and os.path.exists(clean_pdf) and os.path.exists(target_folder):
+                try:
+                    pdf_basename = os.path.basename(clean_pdf)
+                    dest_pdf_path = os.path.join(target_folder, pdf_basename)
+                    if os.path.abspath(clean_pdf) != os.path.abspath(dest_pdf_path):
+                        shutil.copy2(clean_pdf, dest_pdf_path)
+                except Exception as e:
+                    all_errors.append("Could not copy source PDF: {0}".format(str(e)))
+
         self.finished_signal.emit(total_ok, total_pages_all, last_folder, all_errors, self.non_pdf_count)
 
 
