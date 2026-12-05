@@ -542,6 +542,18 @@ def pdf_pages_to_images(
                     img.save(out_filepath, **save_kwargs)
 
                 ok_count += 1
+
+                # Also export each single page as an individual PDF file in the target folder
+                try:
+                    single_doc = fitz.open()
+                    single_doc.insert_pdf(doc, from_page=page_idx, to_page=page_idx)
+                    pdf_page_filename = "{0}_page_{1}.pdf".format(pdf_name, page_num_str)
+                    single_pdf_path = os.path.join(target_dir, pdf_page_filename)
+                    single_doc.save(single_pdf_path)
+                    single_doc.close()
+                except Exception as pdf_err:
+                    errors.append("Page {0} PDF export: {1}".format(page_idx + 1, str(pdf_err)))
+
             except Exception as err:
                 errors.append("Page {0}: {1}".format(page_idx + 1, str(err)))
 
