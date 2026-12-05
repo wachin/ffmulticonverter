@@ -15,6 +15,7 @@
 
 import os
 import sys
+import shutil
 
 from PyQt5.QtWidgets import (
     QWidget, QLabel, QComboBox, QMessageBox, QCheckBox, QSpinBox,
@@ -206,6 +207,7 @@ class DocumentTab(QWidget):
         # Status line + Open output folder button
         status_layout = QHBoxLayout()
         self.status_label = QLabel(self.tr('Ready'))
+        self.status_label.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
         self.open_folder_btn = QPushButton(self.tr('Open output folder'))
         self.open_folder_btn.setVisible(False)
 
