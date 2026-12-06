@@ -1,0 +1,8 @@
+src/ffmulticonverter/audiovideotab.py:67:        vidcodecQL = QLabel('Video codec:')
+src/ffmulticonverter/audiovideotab.py:70:        audcodecQL = QLabel('Audio codec:')
+src/ffmulticonverter/audiovideotab.py:134:        self.chan1QRB = QRadioButton('1')
+src/ffmulticonverter/audiovideotab.py:136:        self.chan2QRB = QRadioButton('2')
+src/ffmulticonverter/documenttab.py:160:        dpi_unit_label = QLabel('DPI')
+src/ffmulticonverter/documenttab.py:178:        self.quality_val_label = QLabel('95')
+src/ffmulticonverter/preferences_dlg.py:70:        ffmpegQL = QLabel('<html><b>FFmpeg</b></html>')
+src/ffmulticonverter/preferences_dlg.py:105:        imagemagickQL = QLabel('<html><b>ImageMagick (convert)</b></html>')

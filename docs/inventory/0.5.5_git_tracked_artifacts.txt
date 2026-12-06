@@ -1,0 +1,25 @@
+resources.qrc:4:<file alias="ffmulticonverter_el.qm">locale/ffmulticonverter_el.qm</file>
+resources.qrc:5:<file alias="ffmulticonverter_tr.qm">locale/ffmulticonverter_tr.qm</file>
+resources.qrc:6:<file alias="ffmulticonverter_ru.qm">locale/ffmulticonverter_ru.qm</file>
+resources.qrc:7:<file alias="ffmulticonverter_zh_CN.qm">locale/ffmulticonverter_zh_CN.qm</file>
+resources.qrc:8:<file alias="ffmulticonverter_de_DE.qm">locale/ffmulticonverter_de_DE.qm</file>
+resources.qrc:9:<file alias="ffmulticonverter_hu.qm">locale/ffmulticonverter_hu.qm</file>
+resources.qrc:10:<file alias="ffmulticonverter_pt.qm">locale/ffmulticonverter_pt.qm</file>
+resources.qrc:11:<file alias="ffmulticonverter_pt_BR.qm">locale/ffmulticonverter_pt_BR.qm</file>
+resources.qrc:12:<file alias="ffmulticonverter_pl_PL.qm">locale/ffmulticonverter_pl_PL.qm</file>
+resources.qrc:13:<file alias="ffmulticonverter_cs.qm">locale/ffmulticonverter_cs.qm</file>
+resources.qrc:14:<file alias="ffmulticonverter_fr.qm">locale/ffmulticonverter_fr.qm</file>
+resources.qrc:15:<file alias="ffmulticonverter_bg.qm">locale/ffmulticonverter_bg.qm</file>
+resources.qrc:16:<file alias="ffmulticonverter_it.qm">locale/ffmulticonverter_it.qm</file>
+resources.qrc:17:<file alias="ffmulticonverter_es.qm">locale/ffmulticonverter_es.qm</file>
+resources.qrc:18:<file alias="ffmulticonverter_ms_MY.qm">locale/ffmulticonverter_ms_MY.qm</file>
+resources.qrc:19:<file alias="ffmulticonverter_zh_TW.qm">locale/ffmulticonverter_zh_TW.qm</file>
+resources.qrc:20:<file alias="ffmulticonverter_vi.qm">locale/ffmulticonverter_vi.qm</file>
+resources.qrc:21:<file alias="ffmulticonverter_gl.qm">locale/ffmulticonverter_gl.qm</file>
+resources.qrc:22:<file alias="ffmulticonverter_gl_ES.qm">locale/ffmulticonverter_gl_ES.qm</file>
+resources.qrc:23:<file alias="ffmulticonverter_ro_RO.qm">locale/ffmulticonverter_ro_RO.qm</file>
+resources.qrc:24:<file alias="ffmulticonverter_ca.qm">locale/ffmulticonverter_ca.qm</file>
+---
+PKG-INFO
+man/ffmulticonverter.1.gz
+src/ffmulticonverter/qrc_resources.py

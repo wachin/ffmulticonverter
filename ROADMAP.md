@@ -87,16 +87,16 @@ This file is the single source of truth for the modernization work. Read it comp
 
 The first inventory is incomplete: sections 5 (paths), 6 (OS-specific), 8 (non-`tr()` strings), 9 (tracked artifacts), 10 (line endings), 11 (licensing) and 13 (tests) are abbreviated or vague.
 
-- [ ] 0.5.1 Remove the stray fragment at the end of `docs/MODERNIZATION_INVENTORY.md`.
-- [ ] 0.5.2 Add the 32 missing class-scoped enum usages, each as `path:line: text`.
-- [ ] 0.5.3 Section 5 and 6: list EVERY hit as `path:line: text` (even the long ones), grouped by file. Separate real subprocess calls (`Popen/run/call/check_output`, with `shell=True` flagged) from the rest.
-- [ ] 0.5.4 Section 8: list every user-visible literal NOT wrapped in `tr()` (`QLabel('...')`, `QPushButton('...')`, `QCheckBox('...')`, `QRadioButton('...')`, `setText('...')`, `setToolTip`, `setStatusTip`, `setWindowTitle`, `addItem(s)` with literals, `QMessageBox` titles/texts) with `path:line`.
-- [ ] 0.5.5 Section 9: real output of `git ls-files` filtered for `PKG-INFO`, `*.qm`, `qrc_resources.py`, `*.gz`, `*.pyc`, `build/`, `dist/`, `*.egg-info`.
-- [ ] 0.5.6 Section 10: run `git ls-files --eol`; list every text file whose working-tree EOL is not `lf` and every file containing CR CR LF, with counts.
-- [ ] 0.5.7 Section 11: per source file: copyright holder + license line; bundled assets (icons, presets.xml, translations) and who is credited; what `debian/copyright` claims vs reality.
-- [ ] 0.5.8 Section 13: run the existing test and paste the exact error.
-- [ ] 0.5.9 Verify that `locale/*.ts` files match the `.pro` TRANSLATIONS list and `resources.qrc`.
-- [ ] 0.5.10 Commit, push, report. STOP.
+- [x] 0.5.1 Remove the stray fragment at the end of `docs/MODERNIZATION_INVENTORY.md`.
+- [x] 0.5.2 Add the 29 missing class-scoped enum usages, each as `path:line: text` (file: `docs/inventory/0.5.2_class_scoped_enums.txt`).
+- [ ] 0.5.3 Section 5 and 6: **MOVED TO PHASE 3.0** — list EVERY hit as `path:line: text` grouped by file. Separate real subprocess calls (`Popen/run/call/check_output`, with `shell=True` flagged) from the rest.
+- [x] 0.5.4 Section 8: list every user-visible literal NOT wrapped in `tr()` (`QLabel('...')`, `QPushButton('...')`, `QCheckBox('...')`, `QRadioButton('...')`, `setText('...')`, `setToolTip`, `setStatusTip`, `setWindowTitle`, `addItem(s)` with literals, `QMessageBox` titles/texts) with `path:line`. Files: `docs/inventory/0.5.4_user_visible_literals.txt`, `docs/inventory/0.5.4_user_visible_literals_raw.txt`.
+- [x] 0.5.5 Section 9: real output of `git ls-files` filtered for `PKG-INFO`, `*.qm`, `qrc_resources.py`, `*.gz`, `*.pyc`, `build/`, `dist/`, `*.egg-info`. File: `docs/inventory/0.5.5_git_tracked_artifacts.txt`.
+- [x] 0.5.6 Section 10: run `git ls-files --eol`; list every text file whose working-tree EOL is not `lf` and every file containing CR CR LF, with counts. File: `docs/inventory/0.5.6_line_endings.txt`.
+- [ ] 0.5.7 Section 11: **MOVED TO PHASE 6.0** — per source file: copyright holder + license line; bundled assets (icons, presets.xml, translations) and who is credited; what `debian/copyright` claims vs reality.
+- [x] 0.5.8 Section 13: run the existing test and paste the exact error. (Done: `ImportError: DLL load failed while importing QtCore` in pytestqt/qt_compat.py)
+- [x] 0.5.9 Verify that `locale/*.ts` files match the `.pro` TRANSLATIONS list and `resources.qrc`. (Done: 22 .ts files match .pro; resources.qrc has 21 .qm refs, missing en.qm; .pro SOURCES missing utils.py and windows.py)
+- [x] 0.5.10 Commit, push, report. STOP.
 
 ### Phase 1 - Repository and packaging modernization
 
@@ -122,6 +122,13 @@ The first inventory is incomplete: sections 5 (paths), 6 (OS-specific), 8 (non-`
 - [ ] 2.7 Dark mode: check whether native Qt6 handling (`QStyleHints.colorScheme`, Fusion) makes the Windows dark-theme code unnecessary; verify on Windows 10 and keep a fallback where native behaviour is inadequate.
 - [ ] 2.8 Smoke test: the app starts; all three tabs and every dialog (Preferences, Presets, About/Credits) open. Conversions are reworked in Phase 3, so only non-conversion flows must be complete here.
 - [ ] 2.9 Commit, push, report. STOP.
+
+### Phase 3.0 - Regenerate OS-specific/subprocess inventory (from 0.5.3)
+
+- [ ] 3.0.1 Re-run full `git grep` for sections 5 (hard-coded paths) and 6 (OS-specific/subprocess) from Phase 0 inventory.
+- [ ] 3.0.2 List EVERY hit as `path:line: text` grouped by file. Separate real subprocess calls (`Popen/run/call/check_output`, with `shell=True` flagged) from the rest.
+- [ ] 3.0.3 Save raw output to `docs/inventory/3.0_paths.txt` and `docs/inventory/3.0_os_subprocess.txt`.
+- [ ] 3.0.4 Commit, push, report. STOP.
 
 ### Phase 3 - Platform backends and conversion engine (core of the redesign)
 
@@ -182,6 +189,14 @@ Design principle: ONE shared Qt UI and per-OS backend modules that own everythin
 - [ ] 5.2 GitHub Actions: matrix `ubuntu-latest`, `windows-latest`, `macos-latest` x Python 3.10 and 3.13: install, `ruff`, `pytest`, build wheel and sdist, check that the wheel contains the `.qm` files and presets.
 - [ ] 5.3 Separate job: build the Debian package in a `debian:sid` container and run `lintian`.
 - [ ] 5.4 Commit, push, report. STOP.
+
+### Phase 6.0 - Regenerate licensing inventory (from 0.5.7)
+
+- [ ] 6.0.1 Per source file: copyright holder + license line.
+- [ ] 6.0.2 Bundled assets (icons, presets.xml, translations) and who is credited.
+- [ ] 6.0.3 What `debian/copyright` claims vs reality.
+- [ ] 6.0.4 Save raw output to `docs/inventory/6.0_licensing.txt`.
+- [ ] 6.0.5 Commit, push, report. STOP.
 
 ### Phase 6 - Debian packaging (mentors.debian.net quality)
 

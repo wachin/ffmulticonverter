@@ -1,0 +1,35 @@
+src/ffmulticonverter/audiovideotab.py:67:        vidcodecQL = QLabel('Video codec:')
+src/ffmulticonverter/audiovideotab.py:70:        audcodecQL = QLabel('Audio codec:')
+src/ffmulticonverter/audiovideotab.py:134:        self.chan1QRB = QRadioButton('1')
+src/ffmulticonverter/audiovideotab.py:136:        self.chan2QRB = QRadioButton('2')
+src/ffmulticonverter/documenttab.py:160:        dpi_unit_label = QLabel('DPI')
+src/ffmulticonverter/documenttab.py:178:        self.quality_val_label = QLabel('95')
+src/ffmulticonverter/preferences_dlg.py:70:        ffmpegQL = QLabel('<html><b>FFmpeg</b></html>')
+src/ffmulticonverter/preferences_dlg.py:105:        imagemagickQL = QLabel('<html><b>ImageMagick (convert)</b></html>')
+src/ffmulticonverter/documenttab.py:233:        self.dpi_combo.setToolTip(tip_dpi)
+src/ffmulticonverter/documenttab.py:234:        self.dpiQSB.setToolTip(tip_dpi)
+src/ffmulticonverter/documenttab.py:423:                QMessageBox.warning(
+src/ffmulticonverter/documenttab.py:431:                QMessageBox.warning(
+src/ffmulticonverter/documenttab.py:450:                                reply = QMessageBox.question(
+src/ffmulticonverter/documenttab.py:571:            self.status_label.setToolTip(target_folder)
+src/ffmulticonverter/documenttab.py:583:            self.status_label.setToolTip(target_folder if target_folder else '')
+src/ffmulticonverter/documenttab.py:614:        self.status_label.setToolTip(folder)
+src/ffmulticonverter/documenttab.py:619:        QMessageBox.information(
+src/ffmulticonverter/ffmulticonverter.py:226:        self.setWindowTitle('FF Multi Converter')
+src/ffmulticonverter/ffmulticonverter.py:532:            QMessageBox.warning(
+src/ffmulticonverter/presets_dlgs.py:264:                QMessageBox.information(self, title, msg)
+src/ffmulticonverter/presets_dlgs.py:291:            QMessageBox.information(self, ' ',
+src/ffmulticonverter/presets_dlgs.py:304:        reply = QMessageBox.question(
+src/ffmulticonverter/presets_dlgs.py:347:        QMessageBox.information(self, ' ',
+src/ffmulticonverter/presets_dlgs.py:368:        QMessageBox.information(self, ' ',
+src/ffmulticonverter/presets_dlgs.py:424:        self.setWindowTitle(title)
+src/ffmulticonverter/presets_dlgs.py:442:            QMessageBox.warning(
+src/ffmulticonverter/presets_dlgs.py:450:            QMessageBox.warning(
+src/ffmulticonverter/presets_dlgs.py:461:            QMessageBox.warning(
+src/ffmulticonverter/presets_dlgs.py:468:            QMessageBox.warning(
+src/ffmulticonverter/presets_dlgs.py:475:            QMessageBox.warning(
+src/ffmulticonverter/presets_dlgs.py:482:            QMessageBox.warning(
+src/ffmulticonverter/progress.py:189:            msg = QMessageBox(self)
+src/ffmulticonverter/progress.py:232:        reply = QMessageBox.question(
+src/ffmulticonverter/utils.py:301:        action.setToolTip(tip)
+src/ffmulticonverter/utils.py:302:        action.setStatusTip(tip)
