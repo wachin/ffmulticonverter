@@ -564,9 +564,11 @@ class DocumentTab(QWidget):
             self.last_output_folder = target_folder
             self.open_folder_btn.setVisible(True)
             self.open_folder_btn.setEnabled(True)
+            display_path = self._shorten_path_for_display(target_folder)
             self.status_label.setText(
-                self.tr('OK: {0} of {1} pages saved in: {2}{3}').format(ok_count, total_count, target_folder, skipped_str)
+                self.tr('OK: {0} of {1} pages saved in: {2}{3}').format(ok_count, total_count, display_path, skipped_str)
             )
+            self.status_label.setToolTip(target_folder)
             self.status_label.setStyleSheet('color: green; font-weight: bold;')
         else:
             err_msg = errors[0] if errors else self.tr('Unknown error')
@@ -574,10 +576,19 @@ class DocumentTab(QWidget):
                 self.last_output_folder = target_folder
                 self.open_folder_btn.setVisible(True)
                 self.open_folder_btn.setEnabled(True)
+            display_path = self._shorten_path_for_display(target_folder) if target_folder else ''
             self.status_label.setText(
                 self.tr('Error: {0} of {1} pages saved. {2}{3}').format(ok_count, total_count, err_msg, skipped_str)
             )
+            self.status_label.setToolTip(target_folder if target_folder else '')
             self.status_label.setStyleSheet('color: red; font-weight: bold;')
+
+    def _shorten_path_for_display(self, path, max_len=70):
+        """Truncate a long file path for display, keeping start and end."""
+        if not path or len(path) <= max_len:
+            return path
+        half = (max_len - 3) // 2
+        return '{0}...{1}'.format(path[:half], path[-half:])
 
     def convert_all_pages(self):
         """Final step of PDF multi-page conversion."""
@@ -596,9 +607,11 @@ class DocumentTab(QWidget):
 
         total = self.total_pdf_pages
         folder = self.extracted_pages_folder or self.last_output_folder
+        display_folder = self._shorten_path_for_display(folder)
         self.status_label.setText(
-            self.tr('Successfully converted all {0} PDF pages! Saved in: {1}').format(total, folder)
+            self.tr('Successfully converted all {0} PDF pages! Saved in: {1}').format(total, display_folder)
         )
+        self.status_label.setToolTip(folder)
         self.status_label.setStyleSheet('color: green; font-weight: bold;')
         self.open_folder_btn.setVisible(True)
         self.open_folder_btn.setEnabled(True)
