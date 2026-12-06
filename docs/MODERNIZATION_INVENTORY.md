@@ -48,9 +48,9 @@
 - src/ffmulticonverter/utils.py:384: `event.setDropAction(Qt.CopyAction)`
 - src/ffmulticonverter/utils.py:391: `event.setDropAction(Qt.CopyAction)`
 
-### 2.2 Class-scoped enums (QSizePolicy, QFrame, QMessageBox, QAbstractItemView, QTextCursor)
-*Command: `git grep -n -E "QSizePolicy\.|QFrame\.|QMessageBox\.|QAbstractItemView\.|QTextCursor\." src/ffmulticonverter/ test/`*
-*Count: 29* (see `docs/inventory/0.5.2_class_scoped_enums.txt`)
+### 2.2 Class-scoped enums (QSizePolicy, QFrame, QMessageBox, QAbstractItemView, QTextCursor, QFileDialog)
+*Command: `git grep -n -E "QSizePolicy\.|QFrame\.|QMessageBox\.|QAbstractItemView\.|QTextCursor\.|QFileDialog\." src/ffmulticonverter/ test/`*
+*Count: 32* (see `docs/inventory/0.5.2_class_scoped_enums.txt`)
 
 ## 3. exec_() occurrences
 *Command: `git grep -n "exec_" src/ffmulticonverter/ test/`*
@@ -161,17 +161,18 @@ el, tr, ru, zh_CN, de_DE, hu, pt, pt_BR, pl_PL, cs, fr, bg, it, es, ms_MY, zh_TW
 - Fix needed in Phase 1.1: `.gitattributes` with `* text=auto eol=lf`
 
 ## 0.5.2 Class-scoped enum usages (complete)
-*Command: `git grep -n -E "QSizePolicy\.|QFrame\.|QMessageBox\.|QAbstractItemView\.|QTextCursor\." src/ffmulticonverter/ test/`*
-*Count: 29*
+*Command: `git grep -n -E "QSizePolicy\.|QFrame\.|QMessageBox\.|QAbstractItemView\.|QTextCursor\.|QFileDialog\." src/ffmulticonverter/ test/`*
+*Count: 32*
 *File: `docs/inventory/0.5.2_class_scoped_enums.txt`*
 
 | Class | Members | Files |
 |-------|---------|-------|
 | QSizePolicy | Preferred, Minimum, Fixed, Expanding | audiovideotab.py (4), presets_dlgs.py (3), progress.py (1) |
-| QFrame | HLine | audiovideotab.py (1), progress.py (1) |
+| QFrame | HLine, Sunken | audiovideotab.py (2), progress.py (2) |
 | QMessageBox | Yes, No, Cancel, Ok, Warning | documenttab.py (2), presets_dlgs.py (8), progress.py (4) |
 | QAbstractItemView | ExtendedSelection | ffmulticonverter.py (1) |
 | QTextCursor | End | progress.py (1) |
+| QFileDialog | HideNameFilterDetails | ffmulticonverter.py (1) |
 
 ## 0.5.4 User-visible literals NOT wrapped in tr()
 *Command: `git grep -n -E "QLabel\(|QPushButton\(|QRadioButton\(|QCheckBox\(|setWindowTitle\(|setToolTip\(|setStatusTip\(|QMessageBox\." src/ffmulticonverter/ test/ | grep -v "\.tr("`*
@@ -233,8 +234,8 @@ Fix in Phase 1.1: `.gitattributes` with `* text=auto eol=lf` and normalize the o
 | :--- | :--- |
 | PyQt5 Imports | 16 |
 | Enum Qualification Needed (Qt.*) | 7 |
-| Enum Qualification Needed (class-scoped) | 29 |
-| **Total Enum Qualification Needed** | **36** |
+| Enum Qualification Needed (class-scoped) | 32 |
+| **Total Enum Qualification Needed** | **39** |
 | exec_() Calls | 9 |
 | Module Moves/Deprecated | 22 |
 | Hard-coded Paths | 56 |

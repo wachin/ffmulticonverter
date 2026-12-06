@@ -1,10 +1,12 @@
 src/ffmulticonverter/audiovideotab.py:141:        spcr1 = QSpacerItem(40, 20, QSizePolicy.Preferred, QSizePolicy.Minimum)
 src/ffmulticonverter/audiovideotab.py:142:        spcr2 = QSpacerItem(40, 20, QSizePolicy.Preferred, QSizePolicy.Minimum)
 src/ffmulticonverter/audiovideotab.py:186:        line.setFrameShape(QFrame.HLine)
+src/ffmulticonverter/audiovideotab.py:187:        line.setFrameShadow(QFrame.Sunken)
 src/ffmulticonverter/audiovideotab.py:189:        self.moreQPB.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 src/ffmulticonverter/documenttab.py:455:                                    QMessageBox.Yes | QMessageBox.No
 src/ffmulticonverter/documenttab.py:457:                                if reply != QMessageBox.Yes:
 src/ffmulticonverter/ffmulticonverter.py:71:        self.filesList.setSelectionMode(QAbstractItemView.ExtendedSelection)
+src/ffmulticonverter/ffmulticonverter.py:445:                options=QFileDialog.HideNameFilterDetails)[0]
 src/ffmulticonverter/presets_dlgs.py:61:        spc1 = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
 src/ffmulticonverter/presets_dlgs.py:62:        spc2 = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
 src/ffmulticonverter/presets_dlgs.py:63:        spc3 = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
@@ -22,6 +24,7 @@ src/ffmulticonverter/presets_dlgs.py:356:            QMessageBox.Yes|QMessageBox
 src/ffmulticonverter/presets_dlgs.py:357:        if not reply == QMessageBox.Yes:
 src/ffmulticonverter/progress.py:102:        detailsQPB.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 src/ffmulticonverter/progress.py:106:        line.setFrameShape(QFrame.HLine)
+src/ffmulticonverter/progress.py:107:        line.setFrameShadow(QFrame.Sunken)
 src/ffmulticonverter/progress.py:178:        self.outputQTE.moveCursor(QTextCursor.End)
 src/ffmulticonverter/progress.py:190:            msg.setStandardButtons(QMessageBox.Ok)
 src/ffmulticonverter/progress.py:236:                QMessageBox.Yes|QMessageBox.Cancel
