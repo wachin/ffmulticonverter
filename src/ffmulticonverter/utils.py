@@ -480,6 +480,8 @@ def pdf_pages_to_images(
             target_dir = candidate
 
         os.makedirs(target_dir, exist_ok=True)
+        pdf_sub_dir = os.path.join(target_dir, "PDF")
+        os.makedirs(pdf_sub_dir, exist_ok=True)
 
         digits = max(3, len(str(total_pages)))
         fmt_lower = fmt.lower().lstrip('.')
@@ -543,12 +545,12 @@ def pdf_pages_to_images(
 
                 ok_count += 1
 
-                # Also export each single page as an individual PDF file in the target folder
+                # Also export each single page as an individual PDF file in the PDF subfolder
                 try:
                     single_doc = fitz.open()
                     single_doc.insert_pdf(doc, from_page=page_idx, to_page=page_idx)
                     pdf_page_filename = "{0}_page_{1}.pdf".format(pdf_name, page_num_str)
-                    single_pdf_path = os.path.join(target_dir, pdf_page_filename)
+                    single_pdf_path = os.path.join(pdf_sub_dir, pdf_page_filename)
                     single_doc.save(single_pdf_path)
                     single_doc.close()
                 except Exception as pdf_err:
